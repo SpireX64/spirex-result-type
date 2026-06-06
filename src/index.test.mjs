@@ -106,4 +106,41 @@ describe("Result Type", () => {
             expect(result.fail).is.true;
         });
     });
+
+    describe("Mappers", () => {
+        test("Map success result", () => {
+            // Arrange ------
+            var initialValue = 10;
+            var expectedValue = initialValue * 2;
+
+            var mapper = vi.fn(v => v*2)
+            var result = Result.ok(10)
+
+            // Act ----------
+            var mappedResult = result.map(mapper);
+            var value = mappedResult.safeValue;
+
+            // Assert -------
+            expect(mappedResult).instanceOf(Result);
+            expect(mappedResult).not.toBe(result);
+            expect(mapper).toHaveBeenCalledExactlyOnceWith(initialValue);
+            expect(value).toBe(expectedValue);
+        });
+
+        test("Map fail result", () => {
+            // Arrange ----------
+            var mapper = vi.fn()
+            var result = Result.fail()
+
+            // Act---------------
+            var mappedResult = result.map(mapper);
+            var value = mappedResult.safeValue;
+
+            // Assert -----------
+            expect(mappedResult).instanceOf(Result);
+            expect(mappedResult).toBe(result);
+            expect(value).toBeUndefined();
+            expect(mapper).not.toHaveBeenCalled();
+        })
+    });
 });

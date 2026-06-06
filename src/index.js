@@ -38,4 +38,6 @@ export class Result {
     get error() {
         return this.#error;
     }
+
+    map(mapper) { return this.ok ? Result.ok(mapper(this.#value)) : this }
 }

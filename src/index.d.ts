@@ -17,9 +17,7 @@ export interface IResultType<T, E extends Error = Error> extends IResult<E> {
 export interface IResultFactory<E extends Error = Error> {
     ok(): IResult<E>;
     ok<T>(value: T): IResultType<T, E>;
-    fail<T = void>(
-        error: E extends Error ? E : Error | string,
-    ): T extends void ? IResult<E> : IResultType<T, E>;
+    fail<T = void>(error?: E | string): T extends void ? IResult<E> : IResultType<T, E>;
 
 }
 
