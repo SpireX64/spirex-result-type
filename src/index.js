@@ -1,4 +1,6 @@
 var FAIL = Symbol("fail");
+var isPromise = (v) =>
+    v && typeof v === "object" && typeof v.then === "function";
 
 export class Result {
     static ok(value) {
@@ -13,12 +15,13 @@ export class Result {
     }
 
     static promise(p) {
-        return p.then(Result.ok).catch(Result.fail)
+        return p.then(Result.ok).catch(Result.fail);
     }
 
-    static try(delegate) {
+    static try(func) {
         try {
-            return Result.ok(delegate());
+            var r = func();
+            return isPromise(r) ? Result.promise(r) : Result.ok(r);
         } catch (error) {
             return Result.fail(error);
         }

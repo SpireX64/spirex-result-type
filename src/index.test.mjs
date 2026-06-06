@@ -331,5 +331,41 @@ describe("Result Type", () => {
             expect(result.fail).is.true;
             expect(result.error).toBe(error);
         });
+
+        test("Wrap async delegate success to result", async () => {
+            // Arrange ------
+            var expectedValue = 42;
+            var promise = Promise.resolve(expectedValue);
+            var asyncDelegate = vi.fn(() => promise);
+
+            // Act ----------
+            var promiseWithResult = Result.try(asyncDelegate)
+            var result = await promiseWithResult;
+
+            // Assert -------
+            expect(asyncDelegate).toHaveBeenCalledOnce();
+            expect(promiseWithResult).toBeInstanceOf(Promise);
+            expect(result).toBeInstanceOf(Result);
+            expect(result.ok).is.true;
+            expect(result.value).toBe(expectedValue);
+        })
+
+        test("Wrap async delegate failure to result", async () => {
+            // Arrage ------
+            var error = new Error("Expected Error");
+            var promise = Promise.reject(error);
+            var asyncDelegate = vi.fn(() => promise);
+
+            // Act --------
+            var promiseWithResult = Result.try(asyncDelegate);
+            var result = await promiseWithResult;
+
+            // Assert ----
+            expect(asyncDelegate).toHaveBeenCalledOnce();
+            expect(promiseWithResult).toBeInstanceOf(Promise);
+            expect(result).toBeInstanceOf(Result);
+            expect(result.fail).is.true;
+            expect(result.error).toBe(error);
+        });
     });
 });
