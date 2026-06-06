@@ -131,7 +131,9 @@ describe("Result Type", () => {
         test("Failure delegate to result", () => {
             // Arrange ------
             var error = new Error("Expected Error");
-            var delegate = vi.fn(() => { throw error })
+            var delegate = vi.fn(() => {
+                throw error;
+            });
 
             // Act ----------
             var result = Result.try(delegate);
@@ -294,6 +296,40 @@ describe("Result Type", () => {
             expect(chainRef).toBe(result);
             expect(result.fail).is.true;
             expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+        });
+    });
+
+    describe("Promises", () => {
+        test("Wrap promise value to result", async () => {
+            // Arrange ------
+            var expectedValue = 42;
+            var promise = Promise.resolve(expectedValue);
+
+            // Act ----------
+            var promiseWithResult = Result.promise(promise);
+            var result = await promiseWithResult;
+
+            // Assert -------
+            expect(promiseWithResult).toBeInstanceOf(Promise);
+            expect(result).toBeInstanceOf(Result);
+            expect(result.ok).is.true;
+            expect(result.value).toBe(expectedValue);
+        });
+
+        test("Wrap rejected promise to result", async () => {
+            // Arrage ------
+            var error = new Error("Expected Error");
+            var promise = Promise.reject(error);
+
+            // Act --------
+            var promiseWithResult = Result.promise(promise);
+            var result = await promiseWithResult;
+
+            // Assert ----
+            expect(promiseWithResult).toBeInstanceOf(Promise);
+            expect(result).toBeInstanceOf(Result);
+            expect(result.fail).is.true;
+            expect(result.error).toBe(error);
         });
     });
 });

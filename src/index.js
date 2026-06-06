@@ -4,12 +4,18 @@ export class Result {
     static ok(value) {
         return new Result(value);
     }
+
     static fail(error) {
         return new Result(
             FAIL,
             error instanceof Error ? error : new Error(String(error)),
         );
     }
+
+    static promise(p) {
+        return p.then(Result.ok).catch(Result.fail)
+    }
+
     static try(delegate) {
         try {
             return Result.ok(delegate());
