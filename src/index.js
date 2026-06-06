@@ -10,6 +10,13 @@ export class Result {
             error instanceof Error ? error : new Error(String(error)),
         );
     }
+    static try(delegate) {
+        try {
+            return Result.ok(delegate());
+        } catch (error) {
+            return Result.fail(error);
+        }
+    }
 
     #value;
     #error;
@@ -52,6 +59,7 @@ export class Result {
         this.ok && func(this.#value);
         return this;
     }
+
     ifFail(func) {
         this.fail && func(this.#error);
         return this;

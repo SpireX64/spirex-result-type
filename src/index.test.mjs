@@ -112,6 +112,36 @@ describe("Result Type", () => {
             expect(result.ok).is.false;
             expect(result.fail).is.true;
         });
+
+        test("Success delegate to result", () => {
+            // Arrange -----
+            var expectedValue = 42;
+            var delegate = vi.fn(() => expectedValue);
+
+            // Act ---------
+            var result = Result.try(delegate);
+
+            // Assert ------
+            expect(result).toBeInstanceOf(Result);
+            expect(result.ok).is.true;
+            expect(result.value).toBe(expectedValue);
+            expect(delegate).toHaveBeenCalledOnce();
+        });
+
+        test("Failure delegate to result", () => {
+            // Arrange ------
+            var error = new Error("Expected Error");
+            var delegate = vi.fn(() => { throw error })
+
+            // Act ----------
+            var result = Result.try(delegate);
+
+            // Assert -------
+            expect(result).toBeInstanceOf(Result);
+            expect(result.fail).is.true;
+            expect(result.error).toBe(error);
+            expect(delegate).toHaveBeenCalledOnce();
+        });
     });
 
     describe("Mappers", () => {

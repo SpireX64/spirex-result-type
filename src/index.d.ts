@@ -22,6 +22,7 @@ export interface IResultFactory<E extends Error = Error> {
     fail<T = void>(
         error?: E | string,
     ): T extends void ? IResult<E> : IResultType<T, E>;
+    try<T>(func: Func<T>): T extends void ? IResult<E> : IResultType<T, E>;
 }
 
 export const Result: IResultFactory;
