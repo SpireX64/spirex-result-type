@@ -1,6 +1,10 @@
 import { describe, test, expect, vi } from "vitest";
 import { Result } from "./index";
 
+var catchError = (f) => {
+    try { f() } catch (e) { return e }
+}
+
 describe("Result Type", () => {
     describe("Void results", () => {
         test("Create success result", () => {
@@ -26,6 +30,80 @@ describe("Result Type", () => {
             expect(result.ok).is.false;
             expect(result.fail).is.true;
             expect(result.error).toBe(error);
+        });
+
+        test("Create failure result via message", () => {
+            // Arrange ---------
+            var reason = "Expected Error"
+
+            // Act -------------
+            var result = Result.fail(reason);
+
+            // Assert ----------
+            expect(result).toBeInstanceOf(Result);
+            expect(result.ok).is.false;
+            expect(result.fail).is.true;
+            expect(result.error).toBeInstanceOf(Error);
+            expect(result.error.message).eq(reason);
+        })
+    });
+
+    describe("Types results", () => {
+        test("Create result with type", () => {
+            // Arrange --------
+            var expectedValue = 42;
+
+            // Act ------------
+            var result = Result.ok(expectedValue);
+
+            // Assert ---------
+            expect(result).instanceOf(Result);
+            expect(result.ok).is.true;
+            expect(result.fail).is.false;
+            expect(result.value).toBe(expectedValue);
+            expect(result.safeValue).toBe(expectedValue);
+            expect(result.error).is.null;
+        });
+
+        test.each([ null, undefined, NaN, "", 0, 0n ])("Create result with falsy value (%s)", (falsyValue) => {
+            // Act ------------
+            var result = Result.ok(falsyValue);
+
+            // Assert ---------
+            expect(result).toBeInstanceOf(Result);
+            expect(result.ok).is.true;
+            expect(result.fail).is.false;
+            expect(result.value).toBe(falsyValue);
+            expect(result.safeValue).toBe(falsyValue);
+            expect(result.error).is.null;
+        });
+
+        test("Get value from fail result", () => {
+            // Arrange -----
+            var resultError = new Error("Expected Error")
+            var result = Result.fail(resultError);
+
+            // Act ---------
+            var error = catchError(() => result.value)
+
+            // Assert ------
+            expect(error).toBe(resultError);
+            expect(result.ok).is.false;
+            expect(result.fail).is.true;
+        });
+
+        test("Get safe value from fail result", () => {
+             // Arrange -----
+            var resultError = new Error("Expected Error")
+            var result = Result.fail(resultError);
+
+            // Act ---------
+            var value = result.safeValue;
+
+            // Assert ------
+            expect(value).toBeUndefined();
+            expect(result.ok).is.false;
+            expect(result.fail).is.true;
         });
     });
 });

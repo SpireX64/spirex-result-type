@@ -1,4 +1,4 @@
-var FAIL = Symbol('fail')
+var FAIL = Symbol("fail");
 
 export class Result {
     static ok(value) {
@@ -27,5 +27,15 @@ export class Result {
         return this.#value === FAIL;
     }
 
-    get error() { return this.#error }
+    get value() {
+        if (this.fail) throw this.#error;
+        return this.#value;
+    }
+    get safeValue() {
+        return this.fail ? undefined : this.#value;
+    }
+
+    get error() {
+        return this.#error;
+    }
 }
