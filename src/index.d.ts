@@ -10,5 +10,6 @@ export interface IResult<E extends Error = Error> {
 export interface IResultType<T, E extends Error = Error> extends IResult<E> {
     get value(): T;
     get safeValue(): T | undefined;
+    map<R>(func: Delegate<T, R>): IResultType<R, E>
     orDefault(def: T | Func<T>): T
 }
