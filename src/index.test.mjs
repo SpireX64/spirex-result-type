@@ -2,8 +2,12 @@ import { describe, test, expect, vi } from "vitest";
 import { Result } from "./index";
 
 var catchError = (f) => {
-    try { f() } catch (e) { return e }
-}
+    try {
+        f();
+    } catch (e) {
+        return e;
+    }
+};
 
 describe("Result Type", () => {
     describe("Void results", () => {
@@ -34,7 +38,7 @@ describe("Result Type", () => {
 
         test("Create failure result via message", () => {
             // Arrange ---------
-            var reason = "Expected Error"
+            var reason = "Expected Error";
 
             // Act -------------
             var result = Result.fail(reason);
@@ -45,7 +49,7 @@ describe("Result Type", () => {
             expect(result.fail).is.true;
             expect(result.error).toBeInstanceOf(Error);
             expect(result.error.message).eq(reason);
-        })
+        });
     });
 
     describe("Types results", () => {
@@ -65,26 +69,29 @@ describe("Result Type", () => {
             expect(result.error).is.null;
         });
 
-        test.each([ null, undefined, NaN, "", 0, 0n ])("Create result with falsy value (%s)", (falsyValue) => {
-            // Act ------------
-            var result = Result.ok(falsyValue);
+        test.each([null, undefined, NaN, "", 0, 0n])(
+            "Create result with falsy value (%s)",
+            (falsyValue) => {
+                // Act ------------
+                var result = Result.ok(falsyValue);
 
-            // Assert ---------
-            expect(result).toBeInstanceOf(Result);
-            expect(result.ok).is.true;
-            expect(result.fail).is.false;
-            expect(result.value).toBe(falsyValue);
-            expect(result.safeValue).toBe(falsyValue);
-            expect(result.error).is.null;
-        });
+                // Assert ---------
+                expect(result).toBeInstanceOf(Result);
+                expect(result.ok).is.true;
+                expect(result.fail).is.false;
+                expect(result.value).toBe(falsyValue);
+                expect(result.safeValue).toBe(falsyValue);
+                expect(result.error).is.null;
+            },
+        );
 
         test("Get value from fail result", () => {
             // Arrange -----
-            var resultError = new Error("Expected Error")
+            var resultError = new Error("Expected Error");
             var result = Result.fail(resultError);
 
             // Act ---------
-            var error = catchError(() => result.value)
+            var error = catchError(() => result.value);
 
             // Assert ------
             expect(error).toBe(resultError);
@@ -93,8 +100,8 @@ describe("Result Type", () => {
         });
 
         test("Get safe value from fail result", () => {
-             // Arrange -----
-            var resultError = new Error("Expected Error")
+            // Arrange -----
+            var resultError = new Error("Expected Error");
             var result = Result.fail(resultError);
 
             // Act ---------
@@ -113,8 +120,8 @@ describe("Result Type", () => {
             var initialValue = 10;
             var expectedValue = initialValue * 2;
 
-            var mapper = vi.fn(v => v*2)
-            var result = Result.ok(10)
+            var mapper = vi.fn((v) => v * 2);
+            var result = Result.ok(10);
 
             // Act ----------
             var mappedResult = result.map(mapper);
@@ -129,8 +136,8 @@ describe("Result Type", () => {
 
         test("Map fail result", () => {
             // Arrange ----------
-            var mapper = vi.fn()
-            var result = Result.fail()
+            var mapper = vi.fn();
+            var result = Result.fail();
 
             // Act---------------
             var mappedResult = result.map(mapper);
@@ -141,6 +148,62 @@ describe("Result Type", () => {
             expect(mappedResult).toBe(result);
             expect(value).toBeUndefined();
             expect(mapper).not.toHaveBeenCalled();
+        });
+
+        test("Default with success result", () => {
+            // Arrange ------
+            var expectedValue = 42;
+            var result = Result.ok(expectedValue);
+
+            // Act ----------
+            var value = result.or(10);
+
+            // Assert -------
+            expect(result.ok).is.true;
+            expect(value).toBe(expectedValue);
+        });
+
+        test("Default with fail result", () => {
+            // Arrange ------
+            var expectedValue = 42;
+            var result = Result.fail();
+
+            // Act ----------
+            var value = result.or(expectedValue);
+
+            // Assert -------
+            expect(result.fail).is.true;
+            expect(value).toBe(expectedValue);
+        });
+
+        test("Default resolver with success result", () => {
+            // Arrange -----
+            var expectedValue = "foobar";
+            var result = Result.ok(expectedValue);
+            var getDefault = vi.fn();
+
+            // Act ---------
+            var value = result.or(getDefault);
+
+            // Assert ------
+            expect(result.ok).is.true;
+            expect(value).toBe(expectedValue);
+            expect(getDefault).not.toHaveBeenCalled();
+        });
+
+        test("Default resolver with fail result", () => {
+            // Arrange ------
+            var expectedValue = 42;
+            var result = Result.fail()
+            var getDefault = vi.fn(() => expectedValue);
+
+            // Act ----------
+            var value = result.or(getDefault);
+
+            // Assert -------
+            expect(result.fail).is.true;
+            expect(value).toBe(expectedValue);
+            expect(getDefault).toHaveBeenCalledOnce();
         })
     });
 });

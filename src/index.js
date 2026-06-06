@@ -39,5 +39,12 @@ export class Result {
         return this.#error;
     }
 
-    map(mapper) { return this.ok ? Result.ok(mapper(this.#value)) : this }
+    map(mapper) {
+        return this.ok ? Result.ok(mapper(this.#value)) : this;
+    }
+
+    or(value) {
+        if (this.ok) return this.#value;
+        return typeof value === "function" ? value() : value;
+    }
 }
