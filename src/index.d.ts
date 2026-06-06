@@ -1,3 +1,6 @@
+export type Func<R> = () => R;
+export type Delegate<T, R> = (value: T) => R
+
 export interface IResult<E extends Error = Error> {
     get ok(): boolean;
     get fail(): boolean;
