@@ -73,4 +73,8 @@ export class Result {
         this.fail && func(this.#error);
         return this;
     }
+
+    [Symbol.toPrimitive]() {
+        return +this.ok;
+    }
 }

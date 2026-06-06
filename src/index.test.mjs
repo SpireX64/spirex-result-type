@@ -147,6 +147,30 @@ describe("Result Type", () => {
     });
 
     describe("Mappers", () => {
+        test("Cast ok result to number", () => {
+            // Arrange -----
+            var result = Result.ok(42);
+
+            // Act ---------
+            var numValue = +result;
+
+            // Assert ------
+            expect(result.ok).is.true;
+            expect(numValue).toBe(1);
+        });
+
+        test("Cast fail result to number", () => {
+            // Arrange -----
+            var result = Result.fail();
+
+            // Act ---------
+            var numValue = +result;
+
+            // Assert ------
+            expect(result.fail).is.true;
+            expect(numValue).toBe(0);
+        });
+
         test("Map success result", () => {
             // Arrange ------
             var initialValue = 10;
@@ -339,7 +363,7 @@ describe("Result Type", () => {
             var asyncDelegate = vi.fn(() => promise);
 
             // Act ----------
-            var promiseWithResult = Result.try(asyncDelegate)
+            var promiseWithResult = Result.try(asyncDelegate);
             var result = await promiseWithResult;
 
             // Assert -------
@@ -348,7 +372,7 @@ describe("Result Type", () => {
             expect(result).toBeInstanceOf(Result);
             expect(result.ok).is.true;
             expect(result.value).toBe(expectedValue);
-        })
+        });
 
         test("Wrap async delegate failure to result", async () => {
             // Arrage ------
