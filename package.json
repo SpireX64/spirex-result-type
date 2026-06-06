@@ -1,0 +1,29 @@
+{
+  "name": "@spirex/result-type",
+  "version": "1.0.0",
+  "description": "Lightweight result monad for explicit, type-safe sync and async error handling.",
+  "keywords": [
+    "result",
+    "result-type",
+    "pattern",
+    "typed",
+    "safe",
+    "functional",
+    "monad",
+    "monadic",
+    "async",
+    "wrapper",
+    "lightweight",
+    "typescript",
+    "javascript",
+    "spirex"
+  ],
+  "author": {
+    "name": "Artem Sobolenkov",
+    "email": "SpireX@outlook.com",
+    "url": "https://github.com/SpireX64"
+  },
+  "license": "MIT",
+  "private": false,
+  "sideEffects": false
+}
