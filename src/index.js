@@ -47,4 +47,13 @@ export class Result {
         if (this.ok) return this.#value;
         return typeof value === "function" ? value() : value;
     }
+
+    ifOk(func) {
+        this.ok && func(this.#value);
+        return this;
+    }
+    ifFail(func) {
+        this.fail && func(this.#error);
+        return this;
+    }
 }
