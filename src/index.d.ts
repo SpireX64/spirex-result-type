@@ -7,4 +7,5 @@ export interface IResult<E extends Error = Error> {
 export interface IResultType<T, E extends Error = Error> extends IResult<E> {
     get value(): T;
     get safeValue(): T | undefined;
+    orDefault(def: T): T
 }
