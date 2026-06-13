@@ -1,6 +1,9 @@
 {
   "name": "@spirex/result-type",
   "version": "1.0.0",
+  "license": "MIT",
+  "private": false,
+  "sideEffects": false,
   "description": "Lightweight result monad for explicit, type-safe sync and async error handling.",
   "keywords": [
     "result",
@@ -23,9 +26,11 @@
     "email": "SpireX@outlook.com",
     "url": "https://github.com/SpireX64"
   },
-  "license": "MIT",
-  "private": false,
-  "sideEffects": false,
+  "homepage": "https://github.com/SpireX64/spirex-result-type",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpireX64/spirex-result-type"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
