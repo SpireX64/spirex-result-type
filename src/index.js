@@ -27,51 +27,41 @@ export class Result {
         }
     }
 
-    #value;
-    #error;
+    _value;
+    _error;
 
     constructor(value, error) {
-        this.#value = value;
-        this.#error = error || null;
+        this._value = value;
+        this._error = error || null;
     }
 
     get ok() {
-        return this.#value !== FAIL;
+        return this._value !== FAIL;
     }
 
     get fail() {
-        return this.#value === FAIL;
+        return this._value === FAIL;
     }
 
     get value() {
-        if (this.fail) throw this.#error;
-        return this.#value;
+        if (this.fail) throw this._error;
+        return this._value;
     }
     get safeValue() {
-        return this.fail ? undefined : this.#value;
+        return this.fail ? undefined : this._value;
     }
 
     get error() {
-        return this.#error;
+        return this._error;
     }
 
     map(mapper) {
-        return this.ok ? Result.ok(mapper(this.#value)) : this;
+        return this.ok ? Result.ok(mapper(this._value)) : this;
     }
 
     or(value) {
-        if (this.ok) return this.#value;
+        if (this.ok) return this._value;
         return typeof value === "function" ? value() : value;
-    }
-
-    ifOk(func) {
-        this.ok && func(this.#value);
-        return this;
-    }
-
-    ifFail(func) {
-        this.fail && func(this.#error);
-        return this;
     }
 
     [Symbol.toPrimitive]() {

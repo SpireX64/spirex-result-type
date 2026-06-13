@@ -61,22 +61,6 @@ export interface IResultType<T, E extends Error = Error> extends IResult<E> {
      * @param def - Default value or value provider function
      */
     or(def: T | Func<T>): T;
-
-    /**
-     * Execute {@link func} only if the result is successful
-     *
-     * @param func - Function that receives the success value
-     * @returns the same result instance to allow chaining
-     */
-    ifOk(func: Delegate<T, void>): IResultType<T, E>;
-
-    /**
-     * Execute {@link func} only if the result is a failure
-     *
-     * @param func- Function that receives the error
-     * @returns the same result instance to allow chaining.
-     */    
-    ifFail(func: Delegate<Error, void>): IResultType<T, E>;
 }
 
 export interface IResultFactory<E extends Error = Error> {
@@ -133,4 +117,12 @@ export interface IResultFactory<E extends Error = Error> {
     try<T>(func: Func<T>): T extends void ? IResult<E> : IResultType<T, E>;
 }
 
+/**
+ * Default result factory instance.
+ * 
+ * You may specialize the error type via a cast, for example:
+ * ```
+ * export const ApiResult = Result as IResultFactory<ApiError>
+ * ```
+ */
 export const Result: IResultFactory;

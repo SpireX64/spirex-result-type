@@ -263,66 +263,6 @@ describe("Result Type", () => {
         });
     });
 
-    describe("Conditions", () => {
-        test("Success action on success result", () => {
-            // Arrange ------------
-            var value = 42;
-            var result = Result.ok(value);
-            var doAction = vi.fn();
-
-            // Act ----------------
-            var chainRef = result.ifOk(doAction);
-
-            // Assert -------------
-            expect(chainRef).toBe(result);
-            expect(result.ok).is.true;
-            expect(doAction).toHaveBeenCalledExactlyOnceWith(value);
-        });
-
-        test("Success action on fail result", () => {
-            // Arrange ------------
-            var result = Result.fail();
-            var onSuccess = vi.fn();
-
-            // Act ----------------
-            var chainRef = result.ifOk(onSuccess);
-
-            // Assert -------------
-            expect(chainRef).toBe(result);
-            expect(result.ok).is.false;
-            expect(onSuccess).not.toHaveBeenCalled();
-        });
-
-        test("Fail action on success result", () => {
-            // Arrange ---------
-            var result = Result.ok(42);
-            var onError = vi.fn();
-
-            // Act -------------
-            var chainRef = result.ifFail(onError);
-
-            // Assert ----------
-            expect(chainRef).toBe(result);
-            expect(result.ok).is.true;
-            expect(onError).not.toHaveBeenCalled();
-        });
-
-        test("Fail action on success result", () => {
-            // Arrange ---------
-            var error = new Error("Expected Error");
-            var result = Result.fail(error);
-            var onError = vi.fn();
-
-            // Act -------------
-            var chainRef = result.ifFail(onError);
-
-            // Assert ----------
-            expect(chainRef).toBe(result);
-            expect(result.fail).is.true;
-            expect(onError).toHaveBeenCalledExactlyOnceWith(error);
-        });
-    });
-
     describe("Promises", () => {
         test("Wrap promise value to result", async () => {
             // Arrange ------
