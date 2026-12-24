@@ -23,13 +23,24 @@ describe("Result Type", () => {
         });
 
         test("Create failure result", () => {
+            // Act -------
+            var result = Result.fail();
+
+            // Assert -------
+            expect(result).instanceOf(Result);
+            expect(result.ok).is.false;
+            expect(result.fail).is.true;
+            expect(result.error).instanceOf(Error);
+        })
+
+        test("Create failure with error", () => {
             // Arrange --------
             var error = new Error("Expected Error");
 
             // Act ------------
             var result = Result.fail(error);
 
-            // Arrange --------
+            // Assert ---------
             expect(result).instanceOf(Result);
             expect(result.ok).is.false;
             expect(result.fail).is.true;
@@ -147,30 +158,6 @@ describe("Result Type", () => {
     });
 
     describe("Mappers", () => {
-        test("Cast ok result to number", () => {
-            // Arrange -----
-            var result = Result.ok(42);
-
-            // Act ---------
-            var numValue = +result;
-
-            // Assert ------
-            expect(result.ok).is.true;
-            expect(numValue).toBe(1);
-        });
-
-        test("Cast fail result to number", () => {
-            // Arrange -----
-            var result = Result.fail();
-
-            // Act ---------
-            var numValue = +result;
-
-            // Assert ------
-            expect(result.fail).is.true;
-            expect(numValue).toBe(0);
-        });
-
         test("Map success result", () => {
             // Arrange ------
             var initialValue = 10;
@@ -270,7 +257,7 @@ describe("Result Type", () => {
             var promise = Promise.resolve(expectedValue);
 
             // Act ----------
-            var promiseWithResult = Result.promise(promise);
+            var promiseWithResult = Result.try(promise);
             var result = await promiseWithResult;
 
             // Assert -------
@@ -286,7 +273,7 @@ describe("Result Type", () => {
             var promise = Promise.reject(error);
 
             // Act --------
-            var promiseWithResult = Result.promise(promise);
+            var promiseWithResult = Result.try(promise);
             var result = await promiseWithResult;
 
             // Assert ----

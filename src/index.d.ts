@@ -1,128 +1,188 @@
-/** 
+/**
  * A function with no arguments that returns a value of type {@link R}.
- * @template R - Return value type
+ *
+ * @template R - Return value type.
  */
-export type Func<R> = () => R;
+type TFunc<R> = () => R;
 
 /**
- * A single-argument function that transforms a value of type {@link T} into type {@link R}.
- * 
- * @template T - Input value type
- * @template R - Return value type
+ * A single-argument function that transforms a value of type {@link T}
+ * into a value of type {@link R}.
+ *
+ * @template T - Input value type.
+ * @template R - Return value type.
  */
-export type Delegate<T, R> = (value: T) => R;
+type TMapperFunc<T, R> = (value: T) => R;
 
-/**
- * Minimal result interface representing success/failure state.
- * @template E - The Error type used for failures (defaults to Error).
- */
-export interface IResult<E extends Error = Error> {
-    /** True when the result represents success */
-    get ok(): boolean;
+/** A successful result without a value */
+export type TResultOk = {
+    /** Always `true` for a successful result. */
+    readonly ok: true;
 
-    /** True when the result represents failure */
-    get fail(): boolean;
+    /** Always `false` for a successful result. */
+    readonly fail: false;
 
-    /** The error when the result is a failure, otherwise null */
-    get error(): E | null;
+    /** A successful result has no error. */
+    readonly error: never;
+}
+
+/** A failed result without a value */
+export type TResultFail = {
+    /** Always `false` for a failed result. */
+    readonly ok: false;
+
+    /** Always `true` for a failed result. */
+    readonly fail: true;
+
+    /** The error that caused the failure. */
+    readonly error: Error;
 }
 
 /**
- * Result interface that carries a typed value on success
- * @template T - The value type when the result is successful
- * @template E - The Error type used for failures (defaults to Error)
+ * Operations available on a result that can contain a value.
+ *
+ * @template T - Type of the value contained in a successful result.
  */
-export interface IResultType<T, E extends Error = Error> extends IResult<E> {
+export type TResultValueOps<T> = {
     /**
-     * The value when the result is successful.
-     * @throws error, when is result is failure
-     */
-    get value(): T;
-
-    /**
-     * A safe accessor for the value:
-     * returns the value on success, or `undefined` on failure.
-     */
-    get safeValue(): T | undefined;
-
-    /**
-     * Transform the contained value when the result is successful
-     * 
-     * If this result is a failure, the failure is preserved
-     * and the mapped result is a failure of the same error type.
-     * 
-     * @template R - Mapped value type
-     * @param func - Mapper function
-     */
-    map<R>(func: Delegate<T, R>): IResultType<R, E>;
-
-    /**
-     * Returns value or given default value, when result is failure.
-     * @param def - Default value or value provider function
-     */
-    or(def: T | Func<T>): T;
-}
-
-export interface IResultFactory<E extends Error = Error> {
-    /** Create a success result with no value. */
-    ok(): IResult<E>;
-
-    /** 
-     * Create a success result with a typed value.
+     * Transforms the contained value when the result is successful.
+     * A failed result is returned unchanged without calling the mapper.
      *
-     * @template T - Value type.
+     * @template R - Type of the transformed value.
+     * @param mapper - Function that transforms the contained value.
+     * @returns A successful result containing the transformed value, or the original failure.
+     */
+    map<R>(mapper: TMapperFunc<T, R>): TResultValue<R>;
+
+    /**
+     * Returns the contained value when the result is successful.
+     * For a failed result, returns the fallback value or calls the fallback
+     * function with the error and returns its value.
+     *
+     * @param def - Fallback value or a function that produces one from the error.
+     * @returns The contained value or the fallback value.
+     */
+    or(def: T | TMapperFunc<Error, T>): T;
+}
+
+/**
+ * A successful result containing a value.
+ *
+ * @template T - Type of the contained value.
+ */
+export type TResultValueOk<T> = TResultOk & {
+    /** The value contained in the successful result. */
+    readonly value: T;
+
+    /** The value contained in the successful result. */
+    readonly safeValue: T;
+
+    /**
+     * Transforms the contained value.
+     *
+     * @template R - Type of the transformed value.
+     * @param mapper - Function that transforms the contained value.
+     * @returns A successful result containing the transformed value.
+     */
+    map<R>(mapper: TMapperFunc<T, R>): TResultValueOk<R>;
+} & TResultValueOps<T>;
+
+/**
+ * A failed result typed by the value it could have contained on success.
+ *
+ * @template T - Type of the value that would be present on success.
+ */
+export type TResultValueFail<T> = TResultFail & {
+    /**
+     * A failed result has no accessible value.
+     *
+     * @throws The error that caused the failure.
+     */
+    readonly value: never;
+
+    /** Always `undefined` for a failed result. */
+    readonly safeValue: undefined;
+} & TResultValueOps<T>;
+
+/** A result that represents either success or failure without a value. */
+export type TResult = TResultOk | TResultFail
+
+/**
+ * A result that represents either a successful value or a failure.
+ *
+ * @template T - Type of the value contained in a successful result.
+ */
+export type TResultValue<T> = TResultValueOk<T> | TResultValueFail<T>
+
+/**
+ * Factory methods for creating results and converting operations into results.
+ */
+export interface IResultFacade {
+    /**
+     * Creates a successful result without a value.
+     *
+     * @returns A successful result.
+     */
+    ok(): TResultOk;
+
+    /**
+     * Creates a successful result containing a value.
+     *
+     * @template T - Type of the value.
      * @param value - Value to store in the result.
+     * @returns A successful result containing the value.
      */
-    ok<T>(value: T): IResultType<T, E>;
+    ok<T>(value: T): TResultValueOk<T>;
 
     /**
-     * Create a failure result carrying error.
-     * When T is not void, returns an IResultType<T, E>, otherwise returns a plain IResult<E>.
+     * Creates a failed result without a value.
      *
-     * @template T - Promise resolution type.
-     * @param promise - The promise to wrap.
+     * @returns A failed result.
      */
-    fail<T = void>(
-        error?: E | string,
-    ): T extends void ? IResult<E> : IResultType<T, E>;
+    fail(): TResultFail;
 
     /**
-     * Convert a promise into a result-wrapping promise.
-     * 
-     * On fulfillment returns result with the resolved value.
-     * On rejection returns a failure result with the rejection.
-     * 
-     * @template T - Promise resolution type.
-     * @param promise - The promise to wrap.
+     * Creates a failed result with the specified error.
+     * Specify {@link T} as `void` for a result without a value.
+     *
+     * @template T - Type of the value that would be present on success.
+     * @param err - Error that caused the failure.
+     * @returns A failed result.
      */
-    promise<T>(promise: Promise<T>): Promise<IResultType<T, E>>;
-    /**
-     * Execute an async function and return a Promise that resolves to result type.
-     * 
-     * If the async function resolves, the returned promise resolves to an OK result containing the value.
-     * If the async function rejects, the returned promise resolves to a failure result carrying the rejection.
-     * 
-     * @template T - Promise resolution type
-     * @param func - Async function executed with try/catch semantics.
-     */
-    try<T>(func: Func<Promise<T>>): Promise<IResultType<T>>
+    fail<T = void>(err: string | Error): T extends void ? TResultFail : TResultValueFail<T>;
 
     /**
-     * Execute the function and return an OK result with the returned value,
-     * or a failure result if throws.
-     * 
-     * @template T - Return type
-     * @param func - Synchronous function to execute inside a try/catch.
+     * Converts a promise into a promise that resolves to a result.
+     * Fulfillment produces a successful result; rejection produces a failed result.
+     *
+     * @template T - Type of the promise's resolved value.
+     * @param promise - Promise to convert.
+     * @returns A promise that resolves to a success or failure result.
      */
-    try<T>(func: Func<T>): T extends void ? IResult<E> : IResultType<T, E>;
+    try<T>(promise: Promise<T>): T extends void ? Promise<TResult> : Promise<TResultValue<T>>
+
+    /**
+     * Executes an asynchronous function and converts its outcome into a result.
+     * A fulfilled promise produces a successful result; a thrown error or rejected
+     * promise produces a failed result.
+     *
+     * @template T - Type of the value resolved by the asynchronous function.
+     * @param asyncFunc - Asynchronous function to execute.
+     * @returns A promise that resolves to a success or failure result.
+     */
+    try<T>(asyncFunc: TFunc<Promise<T>>): T extends void ? Promise<TResult> : Promise<TResultValue<T>>;
+
+    /**
+     * Executes a synchronous function and converts its outcome into a result.
+     * A returned value produces a successful result; a thrown error produces
+     * a failed result.
+     *
+     * @template T - Type of the function's return value.
+     * @param func - Synchronous function to execute.
+     * @returns A success or failure result.
+     */
+    try<T>(func: TFunc<T>): T extends void ? TResult : TResultValue<T>;
 }
 
-/**
- * Default result factory instance.
- * 
- * You may specialize the error type via a cast, for example:
- * ```
- * export const ApiResult = Result as IResultFactory<ApiError>
- * ```
- */
-export const Result: IResultFactory;
+/** Provides methods for creating results and wrapping synchronous or asynchronous operations. */
+export declare const Result: IResultFacade;
