@@ -4,13 +4,13 @@ Lightweight, zero-dependency utility for safe and readable error handling in Typ
 
 Full types and JSDoc included. Use directly in TS projects with autocomplete and compile-time type safety. Works in plain JS runtime.
 
-Designed for minimal bundle impact (0.8kb, ~0.4kb gzip)
+Designed for minimal bundle impact (0.7kb, ~0.4kb gzip)
 
 ## Key Features
 
 - Minimal API for success/failure results
 - Typed success values and typed errors
-- Safe accessors and functional helpers (map, or, ifOk, ifFail)
+- Safe accessors and functional helpers
 - Helpers to wrap promises and try/catch flows
 - Works in pure JavaScript (with provided .d.ts for TypeScript)
 
@@ -66,13 +66,22 @@ const mappedResult = okValueResult.map(n => String(n * 2));
 const value = mapped.or(() => 10);
 ```
 
-### Promises
+### Promises & Async functions
 ```ts
 // Wrap promise value into result
-const wrapped = await Result.promise(fetchJson()); // Promise<IResultType<T>>
+const wrapped = await Result.try(fetchJson()); // Promise<IResultType<T>>
 
 // Catch async errors
 const attempt = await Result.try(async () => { await fetchConfiguration() });
+```
+
+### Default value
+```ts
+// Provide default value if result failure
+var value: number = Result.try(resolveValue).or(0);
+
+// Or pass provider function for lazy default value
+var value: number = Result.try(resolveValue).or(() => 42);
 ```
 
 ## License
